@@ -25,7 +25,7 @@ An interactive 6-page (+ tooltip) Power BI dashboard analyzing India's Unified P
 ![Executive Summary](screenshots/Executive_Summary.png)
 
 ### Growth & Seasonality
-![Growth & Seasonality](screenshots/Growth_and_Seasonality.png)
+![Growth and Seasonality](screenshots/Growth_and_Seasonality.png)
 
 ### Competitive Landscape
 ![Competitive Landscape](screenshots/Competetive_Landscape.png)
