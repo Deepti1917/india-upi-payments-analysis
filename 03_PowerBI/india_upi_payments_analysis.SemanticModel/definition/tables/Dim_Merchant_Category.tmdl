@@ -1,0 +1,47 @@
+table Dim_Merchant_Category
+	lineageTag: 15517b9d-5265-4f63-978d-9b1ac6071775
+
+	column MCC
+		lineageTag: d48806b4-a9cd-486b-a93d-444207186452
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Fact_Merchant_Category[MCC]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		lineageTag: 9b2177ee-26a0-406f-a002-27e05852c4f7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category_Tier
+		lineageTag: 8b6e7551-3a26-42d4-aa17-15771824e357
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category_Tier]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Short_Description =
+			
+			VAR Raw = TRIM ( Dim_Merchant_Category[Description] )
+			RETURN
+			    IF ( LEN ( Raw ) > 26, LEFT ( Raw, 24 ) & "…", Raw )
+		lineageTag: 8f33c4d5-e6f7-4a8b-9c0d-1e2f3a4b5c01
+		summarizeBy: none
+
+	partition Dim_Merchant_Category = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    VALUES ( Fact_Merchant_Category[MCC] ),
+				    "Description", CALCULATE ( MAX ( Fact_Merchant_Category[Description] ) ),
+				    "Category_Tier", CALCULATE ( MAX ( Fact_Merchant_Category[Type] ) )
+				)
+
+	annotation PBI_Id = f6e04fd2d1b54b84b2ef3d60cedf88f7
+

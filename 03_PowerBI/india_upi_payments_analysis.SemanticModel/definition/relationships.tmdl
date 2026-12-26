@@ -1,0 +1,28 @@
+relationship f8d53dad-e257-b2dd-2b8a-88eec3131f73
+	fromColumn: Fact_UPI_Apps.Date
+	toColumn: Dim_Date.Date
+
+relationship 752d0d63-5f9d-3317-feac-dd02e6d369c6
+	fromColumn: Fact_Merchant_Category.Date
+	toColumn: Dim_Date.Date
+
+relationship 3cf38f20-ed3e-b370-5112-1ff13864784d
+	fromColumn: Fact_Bank_Wise.Date
+	toColumn: Dim_Date.Date
+
+relationship d8f742c9-3678-7b66-6302-8915bfad58fc
+	fromColumn: Fact_Bank_Wise.Bank_Name
+	toColumn: Dim_Bank.Bank_Name
+
+relationship 5ca75ed4-0924-3026-b826-11ad3aad1710
+	fromColumn: Fact_Merchant_Category.MCC
+	toColumn: Dim_Merchant_Category.MCC
+
+relationship 093b736e-42b3-1005-10e1-b4dce37f4362
+	fromColumn: Fact_UPI_Apps.App_Name
+	toColumn: Dim_UPI_App.App_Name
+
+relationship Fact_UPI_Monthly_Date_Dim_Date_Date
+	fromColumn: Fact_UPI_Monthly.Date
+	toColumn: Dim_Date.Date
+

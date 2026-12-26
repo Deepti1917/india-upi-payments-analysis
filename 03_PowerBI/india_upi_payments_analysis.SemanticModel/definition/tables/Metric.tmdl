@@ -1,0 +1,43 @@
+table Metric
+	lineageTag: e6aaaf5c-f8ff-4a6a-96fb-7ce48f21d71a
+
+	column 'Metric Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a6f1d981-69ad-45f4-ac98-1e09b0272fa3
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	column 'Metric Fields'
+		dataType: string
+		isHidden
+		lineageTag: b565699d-1125-4f64-a54d-719afe5b9cc2
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column Metric
+		dataType: string
+		lineageTag: 9ccd3e43-9a5b-4543-bdfd-819959efec75
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    ("Volume (Mn)", NAMEOF('_Measures'[Total Volume (Mn)]), 0),
+				    ("Value (Cr)", NAMEOF('_Measures'[Total Value (Cr)]), 1)
+				}
+

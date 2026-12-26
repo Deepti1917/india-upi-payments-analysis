@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "india_upi_payments_analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5e1e1b77-3dfa-4b27-a706-7c064bf59a2d"
+  }
+}

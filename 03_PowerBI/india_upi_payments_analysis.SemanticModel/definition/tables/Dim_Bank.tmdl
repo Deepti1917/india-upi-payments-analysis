@@ -1,0 +1,19 @@
+table Dim_Bank
+	lineageTag: 912ffc1c-18c5-42a2-ab5c-5c75c1c4f343
+
+	column Bank_Name
+		lineageTag: 75a4bd0d-2a89-42d4-a46b-c3b95f1f63dd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Fact_Bank_Wise[Bank_Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Bank = calculated
+		mode: import
+		source =
+				
+				DISTINCT ( Fact_Bank_Wise[Bank_Name] )
+
+	annotation PBI_Id = a2796ec264c8454399d7b18ab83d26a5
+

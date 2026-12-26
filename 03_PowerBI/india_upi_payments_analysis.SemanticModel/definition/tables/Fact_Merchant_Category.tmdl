@@ -1,0 +1,105 @@
+table Fact_Merchant_Category
+	lineageTag: bde02df6-b870-42e7-98f8-1ae45c9b6bf2
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c2b172ab-a863-468e-8c33-f54c9ae368bc
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Type
+		dataType: string
+		lineageTag: 55235153-a7ef-4fb1-83e7-12790a9277c2
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column MCC
+		dataType: string
+		lineageTag: 406c4220-1ddf-4bed-9897-f8fd60f3b82d
+		summarizeBy: none
+		sourceColumn: MCC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: aadc4946-e70e-4301-99ae-3d1088d400b7
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume_Mn
+		dataType: double
+		lineageTag: 5dc877c3-27b5-4ce3-9699-776447cc725c
+		summarizeBy: sum
+		sourceColumn: Volume_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Value_Cr
+		dataType: double
+		lineageTag: a8140fb5-c235-4d44-a43e-dc2655bb8a2c
+		summarizeBy: sum
+		sourceColumn: Value_Cr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_Merchant_Category = m
+		mode: import
+		source = ```
+				let
+				    Source = Folder.Files("C:\Users\HP\Desktop\PROJECT\DAP1\UPI_Digital_Payments\01_Raw_Data\Merchant"),
+				    // Exclude Jul 2026 (published by NPCI as a different 4-column segment summary)
+				    OnlyExcel = Table.SelectRows(Source, each Text.Lower([Extension]) = ".xlsx" and not Text.Contains([Name], "2026-Jul")),
+				    AddMonthStr = Table.AddColumn(OnlyExcel, "MonthStr", each Text.BetweenDelimiters([Name], "classification-", "-Merchant")),
+				    AddDate = Table.AddColumn(AddMonthStr, "Date", each Date.FromText([MonthStr] & "-01"), type date),
+				    ReadSheet = Table.AddColumn(AddDate, "RawTable", each 
+				        let
+				            wb = Excel.Workbook([Content], false){0}[Data],
+				            firstVal = Text.Lower(Text.Trim(Text.From(wb{0}[Column1] ?? ""))),
+				            // If Row 1 is a title banner (not header "type"), skip Row 1
+				            noTitle = if firstVal = "type" then wb else Table.Skip(wb, 1),
+				            // Skip the header row itself so we rename purely by position
+				            dataOnly = Table.Skip(noTitle, 1),
+				            cols5 = List.FirstN(Table.ColumnNames(dataOnly), 5),
+				            selected = Table.SelectColumns(dataOnly, cols5),
+				            renamed = Table.RenameColumns(selected, List.Zip({cols5, {"Type", "MCC", "Description", "Volume_Mn", "Value_Cr"}})),
+				            filled = Table.FillDown(renamed, {"Type"})
+				        in
+				            filled
+				    ),
+				    KeepCols = Table.SelectColumns(ReadSheet, {"Date", "RawTable"}),
+				    Expanded = Table.ExpandTableColumn(KeepCols, "RawTable", {"Type", "MCC", "Description", "Volume_Mn", "Value_Cr"}),
+				    OnlyMCC = Table.SelectRows(Expanded, each [MCC] <> null and Text.Trim(Text.From([MCC])) <> "" and (try Number.From([MCC]) >= 0 otherwise false)),
+				    CleanText = Table.TransformColumns(OnlyMCC, {
+				        {"Type", each Text.Trim(Text.From(_)), type text},
+				        {"MCC", each Text.Trim(Text.From(_)), type text},
+				        {"Description", each Text.Trim(Text.From(_)), type text},
+				        {"Volume_Mn", each Text.Replace(Text.Trim(Text.From(_)), ",", ""), type text},
+				        {"Value_Cr", each Text.Replace(Text.Trim(Text.From(_)), ",", ""), type text}
+				    }),
+				    Typed = Table.TransformColumnTypes(CleanText, {
+				        {"Volume_Mn", type number},
+				        {"Value_Cr", type number}
+				    }),
+				    Final = Table.SelectColumns(Typed, {"Date", "Type", "MCC", "Description", "Volume_Mn", "Value_Cr"})
+				in
+				    Final
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

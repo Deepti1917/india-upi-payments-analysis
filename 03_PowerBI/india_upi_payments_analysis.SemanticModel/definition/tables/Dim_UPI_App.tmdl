@@ -1,0 +1,37 @@
+table Dim_UPI_App
+	lineageTag: af1a626d-54fa-4822-ae76-7498c934fcd8
+
+	column App_Name
+		lineageTag: 99130f20-1939-4593-b052-ffc1ef194b2c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Fact_UPI_Apps[App_Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column App_Group
+		lineageTag: f68fff7f-46e1-4d25-bd1f-1c3a8c440950
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [App_Group]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_UPI_App = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    DISTINCT ( Fact_UPI_Apps[App_Name] ),
+				    "App_Group",
+				        SWITCH (
+				            TRUE (),
+				            CONTAINSSTRING ( Fact_UPI_Apps[App_Name], "PhonePe" ), "PhonePe",
+				            CONTAINSSTRING ( Fact_UPI_Apps[App_Name], "Google" ), "Google Pay",
+				            CONTAINSSTRING ( Fact_UPI_Apps[App_Name], "Paytm" ), "Paytm",
+				            "Others"
+				        )
+				)
+
+	annotation PBI_Id = 3e13484683264ad7bf84fda2f02f9ae9
+

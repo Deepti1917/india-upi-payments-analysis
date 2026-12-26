@@ -1,0 +1,111 @@
+table Fact_Bank_Wise
+	lineageTag: 5260eb26-8206-4be0-98ea-9d376d13bda7
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dc13d15b-5a5b-4702-ba46-93e19955942e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Bank_Name
+		dataType: string
+		lineageTag: 6b8ce787-8331-4f41-9e7d-ffb0cdbc5bf9
+		summarizeBy: none
+		sourceColumn: Bank_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume_Mn
+		dataType: double
+		lineageTag: c7e1d44c-c4be-41f8-a97e-f900a74816b1
+		summarizeBy: sum
+		sourceColumn: Volume_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Approved_Pct
+		dataType: double
+		lineageTag: 0c3470d1-9f54-44d0-8552-acc5b615efac
+		summarizeBy: sum
+		sourceColumn: Approved_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BD_Pct
+		dataType: double
+		lineageTag: 38226ce0-0a9c-4753-8140-37ad274e6507
+		summarizeBy: sum
+		sourceColumn: BD_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TD_Pct
+		dataType: double
+		lineageTag: e751e1fa-9fee-4b71-8987-0b54a61b21ff
+		summarizeBy: sum
+		sourceColumn: TD_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_Bank_Wise = m
+		mode: import
+		source = ```
+				let
+				    Source = Folder.Files("C:\Users\HP\Desktop\PROJECT\DAP1\UPI_Digital_Payments\01_Raw_Data\BankWIse"),
+				    OnlyRemitter = Table.SelectRows(Source, each Text.Lower([Extension]) = ".xlsx" and Text.Contains([Name], "Top-50-member-performance")),
+				    AddMonthStr = Table.AddColumn(OnlyRemitter, "MonthStr", each Text.BetweenDelimiters([Name], "performance-", "-Remitter")),
+				    AddDate = Table.AddColumn(AddMonthStr, "Date", each Date.FromText([MonthStr] & "-01"), type date),
+				    ReadSheet = Table.AddColumn(AddDate, "RawTable", each 
+				        let
+				            wb = Excel.Workbook([Content], false){0}[Data],
+				            skipped = Table.Skip(wb, 2),
+				            cols6 = List.FirstN(Table.ColumnNames(skipped), 6),
+				            selected = Table.SelectColumns(skipped, cols6),
+				            renamed = Table.RenameColumns(selected, List.Zip({cols6, {"Sr_No", "Bank_Name", "Volume_Mn", "Approved_Pct", "BD_Pct", "TD_Pct"}}))
+				        in
+				            renamed
+				    ),
+				    KeepCols = Table.SelectColumns(ReadSheet, {"Date", "RawTable"}),
+				    Expanded = Table.ExpandTableColumn(KeepCols, "RawTable", {"Sr_No", "Bank_Name", "Volume_Mn", "Approved_Pct", "BD_Pct", "TD_Pct"}),
+				    OnlyData = Table.SelectRows(Expanded, each [Bank_Name] <> null and (try Number.From([Sr_No]) >= 1 otherwise false)),
+				    CleanBank = Table.TransformColumns(OnlyData, {
+				        {"Bank_Name", each let t = Text.Trim(Text.From(_)), s = List.Accumulate({" Ltd.", " LTD.", " Limited", " LIMITED", " ltd.", " limited"}, t, (state, suffix) => Text.Replace(state, suffix, "")), cleaned = Text.Trim(s) in if Text.Upper(cleaned) = "BANDHAN BANK" then "Bandhan Bank" else cleaned, type text},
+				        {"Volume_Mn", each Text.Replace(Text.Trim(Text.From(_)), ",", ""), type text},
+				        {"Approved_Pct", each Text.Replace(Text.Trim(Text.From(_)), "%", ""), type text},
+				        {"BD_Pct", each Text.Replace(Text.Trim(Text.From(_)), "%", ""), type text},
+				        {"TD_Pct", each Text.Replace(Text.Trim(Text.From(_)), "%", ""), type text}
+				    }),
+				    Typed = Table.TransformColumnTypes(CleanBank, {
+				        {"Volume_Mn", type number},
+				        {"Approved_Pct", type number},
+				        {"BD_Pct", type number},
+				        {"TD_Pct", type number}
+				    }),
+				    // Convert percentages like 90.34 -> 0.9034 if stored > 1
+				    ScalePct = Table.TransformColumns(Typed, {
+				        {"Approved_Pct", each if _ <> null and _ > 1 then _ / 100 else _, type number},
+				        {"BD_Pct", each if _ <> null and _ > 1 then _ / 100 else _, type number},
+				        {"TD_Pct", each if _ <> null and _ > 1 then _ / 100 else _, type number}
+				    }),
+				    Final = Table.SelectColumns(ScalePct, {"Date", "Bank_Name", "Volume_Mn", "Approved_Pct", "BD_Pct", "TD_Pct"})
+				in
+				    Final
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

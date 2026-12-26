@@ -1,0 +1,386 @@
+table _Measures
+	lineageTag: f03435f6-4ffb-4af7-a8a5-ec6ed1279925
+
+	measure 'Total Volume (Mn)' = SUM ( Fact_UPI_Monthly[Volume_Mn] )
+		formatString: #,##0.00
+		lineageTag: 67d4c0b6-c3d7-490b-ae4e-11484ca30b1a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Value (Cr)' = SUM ( Fact_UPI_Monthly[Value_Cr] )
+		formatString: #,##0.00
+		lineageTag: c5cbe2df-625c-4963-a192-d4acd4c639ba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Value (Lakh Cr)' = DIVIDE ( [Total Value (Cr)], 100000 )
+		formatString: #,##0.00
+		lineageTag: d8f29cde-ee3f-47b5-a9da-6e86b7afc35d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Ticket Size (₹)' = DIVIDE ( [Total Value (Cr)] * 10, [Total Volume (Mn)] )
+		formatString: "₹"#,##0.00
+		lineageTag: fd2fd125-fe78-4be4-bb73-3276a11e0816
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Volume MoM %' =
+			
+			VAR TargetDate =
+			    IF (
+			        HASONEVALUE ( Dim_Date[Month_Year] ),
+			        MAX ( Dim_Date[Date] ),
+			        CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ) )
+			    )
+			VAR CurrVol =
+			    CALCULATE ( [Total Volume (Mn)], Dim_Date[Date] = TargetDate )
+			VAR PrevDate = EDATE ( TargetDate, -1 )
+			VAR PrevVol =
+			    CALCULATE ( [Total Volume (Mn)], ALL ( Dim_Date ), Dim_Date[Date] = PrevDate )
+			RETURN
+			    IF ( NOT ISBLANK ( TargetDate ) && NOT ISBLANK ( PrevVol ), DIVIDE ( CurrVol - PrevVol, PrevVol ) )
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 2a3c60d2-c68f-40e6-9ebc-a2b77266564a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Value MoM %' =
+			
+			VAR TargetDate =
+			    IF (
+			        HASONEVALUE ( Dim_Date[Month_Year] ),
+			        MAX ( Dim_Date[Date] ),
+			        CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ) )
+			    )
+			VAR CurrVal =
+			    CALCULATE ( [Total Value (Cr)], Dim_Date[Date] = TargetDate )
+			VAR PrevDate = EDATE ( TargetDate, -1 )
+			VAR PrevVal =
+			    CALCULATE ( [Total Value (Cr)], ALL ( Dim_Date ), Dim_Date[Date] = PrevDate )
+			RETURN
+			    IF ( NOT ISBLANK ( TargetDate ) && NOT ISBLANK ( PrevVal ), DIVIDE ( CurrVal - PrevVal, PrevVal ) )
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 525055e7-be6a-4d15-b0dc-b4c066cd9070
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Value YoY %' =
+			
+			VAR ActiveMonths =
+			    CALCULATETABLE (
+			        VALUES ( Dim_Date[Date] ),
+			        Fact_UPI_Monthly
+			    )
+			VAR PrevYearVal =
+			    CALCULATE (
+			        [Total Value (Cr)],
+			        SAMEPERIODLASTYEAR ( ActiveMonths )
+			    )
+			RETURN
+			    DIVIDE ( [Total Value (Cr)] - PrevYearVal, PrevYearVal )
+		formatString: 0.00%
+		lineageTag: 3964b8a3-73b2-4f0a-bfd6-903dafcfde99
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Volume YoY %' =
+			
+			VAR ActiveMonths =
+			    CALCULATETABLE (
+			        VALUES ( Dim_Date[Date] ),
+			        Fact_UPI_Monthly
+			    )
+			VAR PrevYearVol =
+			    CALCULATE (
+			        [Total Volume (Mn)],
+			        SAMEPERIODLASTYEAR ( ActiveMonths )
+			    )
+			RETURN
+			    DIVIDE ( [Total Volume (Mn)] - PrevYearVol, PrevYearVol )
+		formatString: 0.00%
+		lineageTag: 2a31c88f-523c-4515-918b-56bbf5f4dc24
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3M Avg Volume (Mn)' =
+			
+			VAR TargetDate =
+			    IF (
+			        HASONEVALUE ( Dim_Date[Month_Year] ),
+			        MAX ( Dim_Date[Date] ),
+			        CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ) )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( TargetDate ),
+			        AVERAGEX (
+			            CALCULATETABLE (
+			                VALUES ( Dim_Date[Date] ),
+			                DATESINPERIOD ( Dim_Date[Date], TargetDate, -3, MONTH ),
+			                Fact_UPI_Monthly
+			            ),
+			            [Total Volume (Mn)]
+			        )
+			    )
+		formatString: #,##0.00
+		lineageTag: 857e4ca0-ce54-4ce4-84b3-77e288d46617
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Value (Cr)' =
+			
+			TOTALYTD ( [Total Value (Cr)], Dim_Date[Date], "3/31" )
+		formatString: #,##0.00
+		lineageTag: 590e2b66-008c-4fd9-9b17-13b75905eba9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Bank Volume (Mn)' = SUM ( Fact_Bank_Wise[Volume_Mn] )
+		formatString: #,##0.00
+		lineageTag: 2595b764-a9aa-409e-91f9-0808b735a125
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Bank Market Share %' =
+			
+			DIVIDE (
+			    [Bank Volume (Mn)],
+			    CALCULATE ( [Bank Volume (Mn)], ALL ( Dim_Bank ) )
+			)
+		formatString: 0.00%
+		lineageTag: e9cae9fa-6cc0-4434-83a0-54af648dea40
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Bank Rank' =
+			
+			IF (
+			    NOT ISBLANK ( [Bank Volume (Mn)] ),
+			    RANKX ( ALL ( Dim_Bank[Bank_Name] ), [Bank Volume (Mn)], , DESC, DENSE )
+			)
+		formatString: 0
+		lineageTag: 57c39ba7-5bc7-46aa-b501-ca929169e119
+
+	measure 'Merchant Volume (Mn)' = SUM ( Fact_Merchant_Category[Volume_Mn] )
+		formatString: #,##0.00
+		lineageTag: 390c3d52-853c-4169-bc98-b2b02a9fab25
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Merchant Value (Cr)' = SUM ( Fact_Merchant_Category[Value_Cr] )
+		formatString: #,##0.00
+		lineageTag: 51731c39-07d7-4d4b-8096-ec6547ee715e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Merchant Avg Ticket Size (₹)' = DIVIDE ( [Merchant Value (Cr)] * 10, [Merchant Volume (Mn)] )
+		formatString: "₹"#,##0.00
+		lineageTag: 4aa27253-cb2d-4597-9d9d-56bde876b0f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Merchant Contribution % (Value)' =
+			
+			DIVIDE (
+			    [Merchant Value (Cr)],
+			    CALCULATE ( [Merchant Value (Cr)], ALL ( Dim_Merchant_Category ) )
+			)
+		formatString: 0.00%
+		lineageTag: 5b7483f9-c98f-4c75-8dde-b5ac667bd7c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'App Volume (Mn)' = SUM ( Fact_UPI_Apps[Cust_Vol_Mn] )
+		formatString: #,##0.00
+		lineageTag: 88987eb4-e152-405f-84d1-535c1e75d275
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'App Value (Cr)' = SUM ( Fact_UPI_Apps[Cust_Val_Cr] )
+		formatString: #,##0.00
+		lineageTag: dee3fee4-be60-4684-bc7a-3b6c39ce8852
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'App Market Share % (Vol)' =
+			
+			DIVIDE (
+			    [App Volume (Mn)],
+			    CALCULATE ( [App Volume (Mn)], ALL ( Dim_UPI_App ) )
+			)
+		formatString: 0.00%
+		lineageTag: 486730c8-bd86-432c-ab9f-d38f260569c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3M Avg Value (Cr)' =
+			
+			VAR TargetDate =
+			    IF (
+			        HASONEVALUE ( Dim_Date[Month_Year] ),
+			        MAX ( Dim_Date[Date] ),
+			        CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ) )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( TargetDate ),
+			        AVERAGEX (
+			            CALCULATETABLE (
+			                VALUES ( Dim_Date[Date] ),
+			                DATESINPERIOD ( Dim_Date[Date], TargetDate, -3, MONTH ),
+			                Fact_UPI_Monthly
+			            ),
+			            [Total Value (Cr)]
+			        )
+			    )
+		formatString: #,##0.00
+		lineageTag: 8c470a89-ee40-43be-a87c-2ac56d18c34b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Approved %' = AVERAGE ( Fact_Bank_Wise[Approved_Pct] )
+		formatString: 0.00%
+		lineageTag: 1c6922c2-2da8-46b5-8cd5-f5376284ddca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BD %' = AVERAGE ( Fact_Bank_Wise[BD_Pct] )
+		formatString: 0.00%
+		lineageTag: 4157138a-e342-4b18-b6ac-e2e7bb0b37c5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'TD %' = DIVIDE ( AVERAGE ( Fact_Bank_Wise[TD_Pct] ), 100 )
+		formatString: 0.00%
+		lineageTag: 73348a57-79ee-4187-9ac6-6e4e6437fd76
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Selected Bank Title' =
+			
+			IF (
+			    HASONEVALUE ( Dim_Bank[Bank_Name] ),
+			    SELECTEDVALUE ( Dim_Bank[Bank_Name] ),
+			    "Select a bank"
+			)
+		lineageTag: ec1e8155-0a71-425c-90b3-426366dfad36
+
+	measure 'Total Volume (Bn)' = DIVIDE ( [Total Volume (Mn)], 1000 )
+		formatString: #,##0.00" Bn"
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a01
+
+	measure 'Rolling 3M Avg Volume (Bn)' = DIVIDE ( [Rolling 3M Avg Volume (Mn)], 1000 )
+		formatString: #,##0.00" Bn"
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a02
+
+	measure 'Selected Growth %' =
+			
+			VAR MetricOrd = IF ( ISFILTERED ( Metric[Metric] ), MIN ( Metric[Metric Order] ), 0 )
+			VAR CompareOrd = IF ( ISFILTERED ( Compare[Compare] ), MIN ( Compare[Compare Order] ), 0 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        MetricOrd = 0 && CompareOrd = 0, [Volume MoM %],
+			        MetricOrd = 0 && CompareOrd = 1, [Volume YoY %],
+			        MetricOrd = 1 && CompareOrd = 0, [Value MoM %],
+			        MetricOrd = 1 && CompareOrd = 1, [Value YoY %],
+			        [Volume MoM %]
+			    )
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a03
+
+	measure 'Selected Growth Title' =
+			
+			VAR MetricOrd = IF ( ISFILTERED ( Metric[Metric] ), MIN ( Metric[Metric Order] ), 0 )
+			VAR CompareOrd = IF ( ISFILTERED ( Compare[Compare] ), MIN ( Compare[Compare Order] ), 0 )
+			RETURN
+			    "Monthly " & IF ( MetricOrd = 1, "Value", "Volume" ) & " Growth (" & IF ( CompareOrd = 1, "YoY %", "MoM %" ) & ")"
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a04
+
+	measure 'Leading App & Share' =
+			
+			VAR TopAppTable =
+			    TOPN (
+			        1,
+			        ALLSELECTED ( Dim_UPI_App[App_Name] ),
+			        [App Volume (Mn)],
+			        DESC
+			    )
+			VAR TopName = MAXX ( TopAppTable, Dim_UPI_App[App_Name] )
+			VAR TopShare =
+			    CALCULATE (
+			        [App Market Share % (Vol)],
+			        TopAppTable
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( TopName ), TopName & " · " & FORMAT ( TopShare, "0.0%" ), "—" )
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a05
+
+	measure 'Data Period Label' =
+			
+			VAR MinD = CALCULATE ( MIN ( Fact_UPI_Monthly[Date] ), ALLSELECTED ( Dim_Date ) )
+			VAR MaxD = CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ), ALLSELECTED ( Dim_Date ) )
+			RETURN
+			    "Data: " & FORMAT ( MinD, "MMM YYYY" ) & " – " & FORMAT ( MaxD, "MMM YYYY" )
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a06
+
+	measure 'Footer Text' =
+			
+			VAR MinD = CALCULATE ( MIN ( Fact_UPI_Monthly[Date] ), ALLSELECTED ( Dim_Date ) )
+			VAR MaxD = CALCULATE ( MAX ( Fact_UPI_Monthly[Date] ), ALLSELECTED ( Dim_Date ) )
+			RETURN
+			    "Source: NPCI & RBI  |  Period: " & FORMAT ( MinD, "MMM YYYY" ) & "–" & FORMAT ( MaxD, "MMM YYYY" ) & "  |  Refreshed: " & FORMAT ( TODAY (), "dd MMM yyyy" ) & "  |  *FY27 is a partial year"
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a07
+
+	measure 'Avg Monthly Volume (Bn)' =
+			
+			AVERAGEX (
+			    CALCULATETABLE ( VALUES ( Dim_Date[Year_Month_Sort] ), Fact_UPI_Monthly ),
+			    [Total Volume (Bn)]
+			)
+		formatString: #,##0.00" Bn"
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a08
+
+	measure 'Footer Apps' =
+			
+			VAR MinD = CALCULATE ( MIN ( Fact_UPI_Apps[Date] ), ALL ( Dim_Date ) )
+			VAR MaxD = CALCULATE ( MAX ( Fact_UPI_Apps[Date] ), ALL ( Dim_Date ) )
+			RETURN
+			    "Source: NPCI TPAP Statistics  |  Period: " & FORMAT ( MinD, "MMM YYYY" ) & "–" & FORMAT ( MaxD, "MMM YYYY" ) & " (12 mos)  |  Refreshed: " & FORMAT ( TODAY (), "dd MMM yyyy" )
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a09
+
+	measure 'Footer Merchant' =
+			
+			VAR MinD = CALCULATE ( MIN ( Fact_Merchant_Category[Date] ), ALL ( Dim_Date ) )
+			VAR MaxD = CALCULATE ( MAX ( Fact_Merchant_Category[Date] ), ALL ( Dim_Date ) )
+			RETURN
+			    "Source: NPCI Merchant Classification  |  Period: " & FORMAT ( MinD, "MMM YYYY" ) & "–" & FORMAT ( MaxD, "MMM YYYY" ) & " (excl. Jul 2026)  |  Refreshed: " & FORMAT ( TODAY (), "dd MMM yyyy" )
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a10
+
+	measure 'Footer Banks' =
+			
+			VAR MinD = CALCULATE ( MIN ( Fact_Bank_Wise[Date] ), ALL ( Dim_Date ) )
+			VAR MaxD = CALCULATE ( MAX ( Fact_Bank_Wise[Date] ), ALL ( Dim_Date ) )
+			RETURN
+			    "Source: NPCI Top-50 Remitter Banks  |  Period: " & FORMAT ( MinD, "MMM YYYY" ) & "–" & FORMAT ( MaxD, "MMM YYYY" ) & " (12 mos)  |  Refreshed: " & FORMAT ( TODAY (), "dd MMM yyyy" )
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a11
+
+	measure 'Other / Residual %' =
+			
+			1 - ( [Approved %] + [BD %] + [TD %] )
+		formatString: 0.00%
+		lineageTag: 9f11a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a12
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

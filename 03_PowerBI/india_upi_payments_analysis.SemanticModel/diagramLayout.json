@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 40,
+            "y": 243
+          },
+          "nodeIndex": "Fact_Bank_Wise",
+          "nodeLineageTag": "5260eb26-8206-4be0-98ea-9d376d13bda7",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 393,
+            "y": 0
+          },
+          "nodeIndex": "Fact_Merchant_Category",
+          "nodeLineageTag": "bde02df6-b870-42e7-98f8-1ae45c9b6bf2",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 777,
+            "y": 0
+          },
+          "nodeIndex": "Fact_UPI_Apps",
+          "nodeLineageTag": "a3019fea-a0d7-45dc-85a8-51a70ff7f870",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1095,
+            "y": 0
+          },
+          "nodeIndex": "Fact_UPI_Monthly",
+          "nodeLineageTag": "f2bc4d40-8e82-4202-aafe-c19170f31c7c",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "f94645af-36ed-4b2a-be47-28abad5c5e9c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 370,
+            "y": 272.5
+          },
+          "nodeIndex": "Dim_Bank",
+          "nodeLineageTag": "912ffc1c-18c5-42a2-ab5c-5c75c1c4f343",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 633,
+            "y": 287.5
+          },
+          "nodeIndex": "Dim_Merchant_Category",
+          "nodeLineageTag": "15517b9d-5265-4f63-978d-9b1ac6071775",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1037.9999847412109,
+            "y": 280.5
+          },
+          "nodeIndex": "Dim_UPI_App",
+          "nodeLineageTag": "af1a626d-54fa-4822-ae76-7498c934fcd8",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1385,
+            "y": 191.75
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "f03435f6-4ffb-4af7-a8a5-ec6ed1279925",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1669,
+            "y": 167.75
+          },
+          "nodeIndex": "Compare",
+          "nodeLineageTag": "bb3e6705-5d72-45f5-bda3-1faa7f8a1b9f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1953,
+            "y": 167.75
+          },
+          "nodeIndex": "Metric",
+          "nodeLineageTag": "e6aaaf5c-f8ff-4a6a-96fb-7ce48f21d71a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,43 @@
+table Compare
+	lineageTag: bb3e6705-5d72-45f5-bda3-1faa7f8a1b9f
+
+	column 'Compare Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2c52ebd1-3949-4ee3-a810-ab99b349b68c
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	column 'Compare Fields'
+		dataType: string
+		isHidden
+		lineageTag: e479c9b5-da75-4590-bd31-ec5f4bc3b2af
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Compare Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column Compare
+		dataType: string
+		lineageTag: 2babc396-916e-446f-8387-73667e73cce0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Compare Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Compare Fields'
+
+	partition Compare = calculated
+		mode: import
+		source =
+				{
+				    ("MoM %", NAMEOF('_Measures'[Volume MoM %]), 0),
+				    ("YoY %", NAMEOF('_Measures'[Volume YoY %]), 1)
+				}
+

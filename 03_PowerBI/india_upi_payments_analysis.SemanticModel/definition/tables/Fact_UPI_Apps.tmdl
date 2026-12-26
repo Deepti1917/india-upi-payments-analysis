@@ -1,0 +1,133 @@
+table Fact_UPI_Apps
+	lineageTag: a3019fea-a0d7-45dc-85a8-51a70ff7f870
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8c33364-3603-48c9-861f-e94058ed559e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column App_Name
+		dataType: string
+		lineageTag: a74b0021-5aa6-43ee-9330-a8a3a237d055
+		summarizeBy: none
+		sourceColumn: App_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cust_Vol_Mn
+		dataType: double
+		lineageTag: 6c609cd9-69f2-43c6-969a-7d5fa90883e1
+		summarizeBy: sum
+		sourceColumn: Cust_Vol_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Cust_Val_Cr
+		dataType: double
+		lineageTag: c720dc4e-fe4d-408d-b3a2-60becc2db54b
+		summarizeBy: sum
+		sourceColumn: Cust_Val_Cr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column B2C_Vol_Mn
+		dataType: double
+		lineageTag: d5d9fc47-a897-4b19-af0f-47d084353446
+		summarizeBy: sum
+		sourceColumn: B2C_Vol_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column B2C_Val_Cr
+		dataType: double
+		lineageTag: e6ebe9c6-1046-41e2-b1cd-56679a7b053c
+		summarizeBy: sum
+		sourceColumn: B2C_Val_Cr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column B2B_Vol_Mn
+		dataType: double
+		lineageTag: 246323ad-0509-4cc2-ae7c-02a0fca08cd3
+		summarizeBy: sum
+		sourceColumn: B2B_Vol_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column B2B_Val_Cr
+		dataType: double
+		lineageTag: 1c7e56bb-e474-4823-8bea-ea5fe90c9a50
+		summarizeBy: sum
+		sourceColumn: B2B_Val_Cr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_UPI_Apps = m
+		mode: import
+		source = ```
+				let
+				    Source = Folder.Files("C:\Users\HP\Desktop\PROJECT\DAP1\UPI_Digital_Payments\01_Raw_Data\UPI_Apps"),
+				    OnlyExcel = Table.SelectRows(Source, each Text.Lower([Extension]) = ".xlsx"),
+				    AddMonthStr = Table.AddColumn(OnlyExcel, "MonthStr", each Text.BetweenDelimiters([Name], "applications-", ".xlsx")),
+				    AddDate = Table.AddColumn(AddMonthStr, "Date", each Date.FromText([MonthStr] & "-01"), type date),
+				    ReadSheet = Table.AddColumn(AddDate, "RawTable", each 
+				        let
+				            wb = Excel.Workbook([Content], false){0}[Data],
+				            skipped = Table.Skip(wb, 3),
+				            keep8 = Table.SelectColumns(skipped, List.FirstN(Table.ColumnNames(skipped), 8))
+				        in
+				            keep8
+				    ),
+				    KeepCols = Table.SelectColumns(ReadSheet, {"Date", "RawTable"}),
+				    Expanded = Table.ExpandTableColumn(KeepCols, "RawTable", List.FirstN(Table.ColumnNames(KeepCols{0}[RawTable]), 8)),
+				    Cols = Table.ColumnNames(Expanded),
+				    Renamed = Table.RenameColumns(Expanded, {
+				        {Cols{1}, "Sr_No"},
+				        {Cols{2}, "App_Name"},
+				        {Cols{3}, "Cust_Vol_Mn"},
+				        {Cols{4}, "Cust_Val_Cr"},
+				        {Cols{5}, "B2C_Vol_Mn"},
+				        {Cols{6}, "B2C_Val_Cr"},
+				        {Cols{7}, "B2B_Vol_Mn"},
+				        {Cols{8}, "B2B_Val_Cr"}
+				    }),
+				    OnlyData = Table.SelectRows(Renamed, each [App_Name] <> null and (try Number.From([Sr_No]) >= 1 otherwise false)),
+				    CleanApp = Table.TransformColumns(OnlyData, {
+				        {"App_Name", each let t = Text.Trim(Text.Replace(Text.Replace(Text.From(_), "#", ""), "*", "")) in if t = "GooglePay" then "Google Pay" else t, type text}
+				    }),
+				    ReplaceNulls = Table.ReplaceValue(CleanApp, null, 0, Replacer.ReplaceValue, {"Cust_Vol_Mn", "Cust_Val_Cr", "B2C_Vol_Mn", "B2C_Val_Cr", "B2B_Vol_Mn", "B2B_Val_Cr"}),
+				    Typed = Table.TransformColumnTypes(ReplaceNulls, {
+				        {"Cust_Vol_Mn", type number},
+				        {"Cust_Val_Cr", type number},
+				        {"B2C_Vol_Mn", type number},
+				        {"B2C_Val_Cr", type number},
+				        {"B2B_Vol_Mn", type number},
+				        {"B2B_Val_Cr", type number}
+				    }),
+				    Final = Table.SelectColumns(Typed, {"Date", "App_Name", "Cust_Vol_Mn", "Cust_Val_Cr", "B2C_Vol_Mn", "B2C_Val_Cr", "B2B_Vol_Mn", "B2B_Val_Cr"})
+				in
+				    Final
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

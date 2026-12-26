@@ -1,0 +1,134 @@
+table Dim_Date
+	lineageTag: f94645af-36ed-4b2a-be47-28abad5c5e9c
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 54d11b1d-36d1-4c76-84b9-4071bf7c4768
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: f0bcd417-c6b1-4454-a539-d12c5a80335f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Num
+		formatString: 0
+		lineageTag: 8ddffdca-e4b0-4635-a326-4e0532acbfea
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month_Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Name
+		lineageTag: c77bc2cc-a244-4cd5-ba56-0965e1f2c48a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month_Name]
+		sortByColumn: FY_Month_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Year
+		lineageTag: 8ec17f9e-fd81-4569-8f82-6ffbb1b9f084
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month_Year]
+		sortByColumn: Year_Month_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year_Month_Sort
+		formatString: 0
+		lineageTag: 98cda839-9dfb-4a7e-a409-4767a94a5e87
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year_Month_Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FY_Start_Year
+		formatString: 0
+		lineageTag: 4ef202e7-7f49-4ce5-b64f-5f75185453ca
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [FY_Start_Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Financial_Year
+		lineageTag: 9a58f0f7-64ad-4503-84d6-19df6221767c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Financial_Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FY_Month_Sort
+		formatString: 0
+		lineageTag: 1b75de73-1496-49f2-bfc6-048a4cdf703d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [FY_Month_Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FY_Quarter_Num
+		formatString: 0
+		lineageTag: fb30b4a9-0434-4204-bd9b-9ad22cbc50f3
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [FY_Quarter_Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Financial_Quarter
+		lineageTag: 62153640-5079-4b20-8d9a-f8fad8a59e2c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Financial_Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FY_Quarter_Sort = Dim_Date[FY_Start_Year] * 10 + Dim_Date[FY_Quarter_Num]
+		formatString: 0
+		lineageTag: 7f22b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b01
+		summarizeBy: none
+
+	column FY_Quarter_Label = Dim_Date[Financial_Year] & " " & Dim_Date[Financial_Quarter]
+		lineageTag: 7f22b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b02
+		summarizeBy: none
+		sortByColumn: FY_Quarter_Sort
+
+	partition Dim_Date = calculated
+		mode: import
+		source = ```
+				
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2023, 4, 1 ), DATE ( 2027, 3, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month_Num", MONTH ( [Date] ),
+				    "Month_Name", FORMAT ( [Date], "MMM" ),
+				    "Month_Year", FORMAT ( [Date], "MMM YYYY" ),
+				    "Year_Month_Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "FY_Start_Year", IF ( MONTH ( [Date] ) >= 4, YEAR ( [Date] ), YEAR ( [Date] ) - 1 ),
+				    "Financial_Year", "FY" & RIGHT ( IF ( MONTH ( [Date] ) >= 4, YEAR ( [Date] ) + 1, YEAR ( [Date] ) ), 2 ),
+				    "FY_Month_Sort", IF ( MONTH ( [Date] ) >= 4, MONTH ( [Date] ) - 3, MONTH ( [Date] ) + 9 ),
+				    "FY_Quarter_Num", INT ( ( IF ( MONTH ( [Date] ) >= 4, MONTH ( [Date] ) - 3, MONTH ( [Date] ) + 9 ) - 1 ) / 3 ) + 1,
+				    "Financial_Quarter", "Q" & ( INT ( ( IF ( MONTH ( [Date] ) >= 4, MONTH ( [Date] ) - 3, MONTH ( [Date] ) + 9 ) - 1 ) / 3 ) + 1 )
+				)
+				
+				```
+
+	annotation PBI_Id = 8721fc8ce8534d0ea66322948fe35777
+
