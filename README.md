@@ -41,7 +41,7 @@ An interactive 6-page (+ tooltip) Power BI dashboard analyzing India's Unified P
 
 ## What Was Built (End-to-End Pipeline)
 
-1. **Data Ingestion:** Consolidated **91 raw monthly Excel files** from NPCI and RBI across 4 domains: ecosystem totals, merchant categories (MCC), UPI apps (TPAPs), and top-50 remitter banks.
+1. **Data Ingestion:** Consolidated **40 raw monthly Excel files** from NPCI and RBI across 4 domains: ecosystem totals, merchant categories (MCC), UPI apps (TPAPs), and top-50 remitter banks.
 2. **Data Cleaning (Power Query):** Stripped stray formatting symbols (`#`, `*`, `%`, commas), standardized dates, excluded the incompatible **July 2026** merchant file, and merged duplicate entity names (e.g., `"GooglePay"` → `"Google Pay"`, `"BANDHAN BANK LIMITED"` → `"Bandhan Bank"`).
 3. **Star Schema Data Model:** Linked all 4 fact tables to shared dimension tables (*Date*, *Bank*, *Merchant Category*, *UPI App*) and fixed a reversed date relationship that previously broke FY filtering.
 4. **DAX Time Intelligence:** Created measures for totals, average ticket size, rankings, market shares, YoY % / MoM %, 3-month rolling averages, and Approved / BD / TD / Residual %. Handled partial-year FY27 YTD (Apr–Nov 2026 vs. Apr–Nov 2025) and anchored latest-month KPIs to populated dates.
