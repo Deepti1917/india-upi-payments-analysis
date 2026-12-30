@@ -1,6 +1,6 @@
 # India UPI Digital Payments Analytics (FY24–FY27 YTD)
 
-An interactive 6-page (+ tooltip) Power BI dashboard analyzing India's Unified Payments Interface (UPI) ecosystem using public monthly data from **NPCI** and **RBI**. Built in Power BI's text-based project format (`.pbip`), it turns 91 raw, inconsistently formatted government Excel files into clear answers on growth, merchant QR targeting, app/bank concentration, reliability, and seasonality.
+An interactive 6-page (+ tooltip) Power BI dashboard analyzing India's Unified Payments Interface (UPI) ecosystem using public monthly data from **NPCI** and **RBI**. Built in Power BI's text-based project format (`.pbip`), it turns 40 raw, inconsistently formatted government Excel files into clear answers on growth, merchant QR targeting, app/bank concentration, reliability, and seasonality.
 
 📄 **[Read the Full Case Study (PDF/Doc)](https://drive.google.com/file/d/1O3dS_gc7CsbGaCielhhnluMyIyBbQYzD/view?usp=sharing)**
 
